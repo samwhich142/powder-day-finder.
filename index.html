@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#132033">
+</head>
+<body>
+<title>Powder Day Finder</title>
+<meta name="description" content="Weekend snowfall tiers and drive times for ski resorts in Idaho, Montana, Colorado, Oregon, Washington, Utah and Wyoming.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one phone-width column; sticky day picker + tabs on top, cards and ranked lists below. */
+:root {
+  --bg: #f2f5f8;
+  --surface: #ffffff;
+  --ink: #132033;
+  --muted: #5a6a7e;
+  --line: #dbe2ea;
+  --accent: #d63a30;          /* ski patrol red, used sparingly */
+  --focus: #2f6fb3;
+  --t1-bg: #e3e7ec; --t1-fg: #4a5563;
+  --t2-bg: #d6e7f6; --t2-fg: #1f4e79;
+  --t3-bg: #8fc2ea; --t3-fg: #0b2f52;
+  --t4-bg: #2f6fb3; --t4-fg: #ffffff;
+  --t5-bg: #1b2a6b; --t5-fg: #ffffff;
+  --warn-bg: #fff3d6; --warn-fg: #6b4a00;
+  --agree-hi: #2fa36b; --agree-mid: #d99a1e; --agree-lo: #d63a30;
+  --font-display: "Big Shoulders Display", "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+  --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c131c; --surface: #141e2a; --ink: #e8eef5; --muted: #95a5b8; --line: #243243;
+    --accent: #ff6a5f; --focus: #8fc2ea;
+    --t1-bg: #273039; --t1-fg: #aab5c3;
+    --t2-bg: #1c3550; --t2-fg: #acd1f2;
+    --t3-bg: #2c5f8f; --t3-fg: #ffffff;
+    --t4-bg: #5596dc; --t4-fg: #07111e;
+    --t5-bg: #b3cdff; --t5-fg: #0b1440;
+    --warn-bg: #3a2e10; --warn-fg: #f5d58a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c131c; --surface: #141e2a; --ink: #e8eef5; --muted: #95a5b8; --line: #243243;
+  --accent: #ff6a5f; --focus: #8fc2ea;
+  --t1-bg: #273039; --t1-fg: #aab5c3;
+  --t2-bg: #1c3550; --t2-fg: #acd1f2;
+  --t3-bg: #2c5f8f; --t3-fg: #ffffff;
+  --t4-bg: #5596dc; --t4-fg: #07111e;
+  --t5-bg: #b3cdff; --t5-fg: #0b1440;
+  --warn-bg: #3a2e10; --warn-fg: #f5d58a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 15px/1.5 var(--font-body);
+  padding-inline: 16px; padding-block: 0 48px;
+}
+.wrap { max-width: 40rem; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+a { color: inherit; }
+
+/* Header */
+.top { display: flex; align-items: center; gap: 12px; padding-top: 18px; flex-wrap: wrap; }
+.top svg { flex: none; width: 36px; height: 36px; color: var(--accent); }
+.top .title { min-width: 0; flex: 1; }
+.top h1 { margin: 0; font: 800 1.9rem/1 var(--font-display); letter-spacing: 0.01em; text-transform: uppercase; }
+.top p { margin: 2px 0 0; color: var(--muted); font-size: 0.82rem; }
+.homechip {
+  width: 100%; display: flex; align-items: center; gap: 8px; text-align: left;
+  border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 9px 12px; cursor: pointer; font-size: 0.88rem;
+}
+.homechip svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
+.homechip span { min-width: 0; flex: 1; }
+.homechip em { font-style: normal; color: var(--muted); }
+.homechip .chg { flex: none; font-weight: 600; text-decoration: underline; }
+
+/* Home panel */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.panel h2 { margin: 0; font: 800 1.35rem/1.1 var(--font-display); text-transform: uppercase; }
+.panel p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+.btn {
+  border: 1px solid var(--ink); background: var(--ink); color: var(--bg); border-radius: 10px;
+  padding: 10px 14px; font-weight: 700; cursor: pointer;
+}
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.search { display: flex; gap: 8px; }
+.search input {
+  flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 1rem;
+}
+.results, .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.results:empty { display: none; }
+.pick { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+.panel .msg { color: var(--ink); }
+.panel-f { display: flex; justify-content: flex-end; }
+
+/* Sticky control block */
+.sticky {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); padding-block: 8px 6px; margin-inline: -16px; padding-inline: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.days { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.days::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+  padding: 7px 14px; cursor: pointer; white-space: nowrap; font-weight: 600; font-size: 0.9rem;
+}
+.chip small { font-weight: 500; color: var(--muted); margin-left: 4px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip[aria-pressed="true"] small { color: inherit; opacity: 0.75; }
+
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--line); padding: 3px; border-radius: 11px; }
+.tab { border: 0; background: transparent; border-radius: 9px; padding: 8px 4px; font-weight: 600; font-size: 0.88rem; cursor: pointer; color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+
+/* Status */
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 0.82rem; color: var(--muted); }
+.status.warn { background: var(--warn-bg); color: var(--warn-fg); padding: 10px 12px; border-radius: 10px; }
+.status .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #2fa36b; flex: none; }
+.status .demo-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.linkbtn { border: 0; background: none; padding: 0; text-decoration: underline; cursor: pointer; font-weight: 600; font-size: inherit; color: inherit; }
+
+/* Selects */
+.pickers { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+select {
+  width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--surface); font-weight: 600; font-size: 1rem;
+}
+
+/* Cards */
+.list { display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.card-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.card-h > div { min-width: 0; }
+.card-h h3 { margin: 0; font: 800 1.55rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.01em; }
+.card-h .sub { margin: 3px 0 0; color: var(--muted); font-size: 0.82rem; }
+.card-h .sub b { color: var(--ink); font-weight: 600; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 4px 11px 4px 5px;
+  font-weight: 700; font-size: 0.82rem; white-space: nowrap; flex: none;
+}
+.badge b {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: rgb(255 255 255 / 0.28); font: 800 0.95rem/1 var(--font-display);
+}
+.badge.sm { padding: 3px; }
+.badge.none { background: var(--line); color: var(--muted); padding: 4px 11px; }
+.t1 { background: var(--t1-bg); color: var(--t1-fg); }
+.t2 { background: var(--t2-bg); color: var(--t2-fg); }
+.t3 { background: var(--t3-bg); color: var(--t3-fg); }
+.t4 { background: var(--t4-bg); color: var(--t4-fg); }
+.t5 { background: var(--t5-bg); color: var(--t5-fg); }
+
+.rows { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.row {
+  display: grid; grid-template-columns: 4.6rem 1fr auto; grid-template-areas: "day amt tier" "day win win";
+  column-gap: 12px; row-gap: 2px; padding-block: 10px; border-bottom: 1px solid var(--line); align-items: center;
+}
+.row .day { grid-area: day; font-weight: 700; line-height: 1.2; align-self: start; padding-top: 4px; }
+.row .day span { display: block; font-weight: 500; color: var(--muted); font-size: 0.8rem; }
+.row .amt { grid-area: amt; font: 800 2.1rem/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.row .amt.na { font: 600 0.95rem/1.3 var(--font-body); color: var(--muted); }
+.row .tier { grid-area: tier; }
+.row .win { grid-area: win; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.row .win strong { color: var(--ink); font-weight: 600; }
+
+.agree { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); }
+.agree i { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--muted); }
+.agree.a-high i { background: var(--agree-hi); }
+.agree.a-medium i { background: var(--agree-mid); }
+.agree.a-low i { background: var(--agree-lo); }
+.dd { display: flex; flex-direction: column; gap: 6px; }
+.dd + .dd { border-top: 1px dashed var(--line); padding-top: 10px; }
+.dd h4 { margin: 0; color: var(--ink); font-size: 0.9rem; }
+.tbl { overflow-x: auto; }
+.tbl table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 0.82rem; }
+.tbl th, .tbl td { padding: 4px 14px 4px 0; text-align: left; white-space: nowrap; }
+.tbl thead th { font-weight: 600; color: var(--muted); }
+.tbl tbody th { color: var(--ink); font-weight: 600; }
+.tbl td { color: var(--ink); }
+details.nws { font-size: 0.86rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+details.nws summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+.nws-body { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.nws-body p { margin: 0; max-width: 65ch; }
+.nws-body b { color: var(--ink); }
+.card-f { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; align-items: baseline; }
+.card-f a { font-weight: 600; color: var(--ink); }
+
+.skeleton { color: var(--muted); font-size: 0.9rem; padding-block: 8px; }
+
+/* Ranked lists */
+.rank { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.rank h2 { margin: 0; padding: 12px 14px 10px; font: 800 1.25rem/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; border-bottom: 1px solid var(--line); }
+.rank-row {
+  width: 100%; display: grid; grid-template-columns: 1.8rem 1fr auto auto; align-items: center; gap: 12px;
+  padding: 11px 14px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; cursor: pointer;
+}
+.rank-row:last-child { border-bottom: 0; }
+.rank-row:hover { background: var(--bg); }
+.rank-row .rk { font: 800 1.25rem/1 var(--font-display); color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.rank-row .nm { min-width: 0; font-weight: 700; }
+.rank-row .nm small { display: block; font-weight: 500; color: var(--muted); font-size: 0.8rem; }
+.rank-row .amt { font: 800 1.6rem/1 var(--font-display); font-variant-numeric: tabular-nums; text-align: right; }
+.rank-row .amt small { display: block; font: 500 0.72rem/1.4 var(--font-body); color: var(--muted); }
+.more { width: 100%; border: 0; background: transparent; padding: 12px; font-weight: 700; cursor: pointer; border-top: 1px solid var(--line); }
+.intro { margin: 0; color: var(--muted); font-size: 0.88rem; }
+
+/* Legend + footer */
+.legend { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.legend summary { cursor: pointer; font-weight: 700; }
+.legend ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.legend li { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; }
+.legend li .rng { color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+.legend .note { margin: 12px 0 0; font-size: 0.82rem; color: var(--muted); max-width: 65ch; }
+footer { font-size: 0.8rem; color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
+footer p { margin: 0; max-width: 65ch; }
+.mode { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-left: 8px; vertical-align: middle; }
+.mode button { border: 0; background: var(--surface); padding: 5px 12px; cursor: pointer; font-weight: 600; font-size: 0.8rem; color: var(--muted); }
+.mode button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+@media (max-width: 380px) {
+  .pickers { grid-template-columns: 1fr; }
+  .row .amt { font-size: 1.8rem; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/>
+      <path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.6 10.4L6.9 9.5 6 6.2M18 17.8l-.9-3.3 3.3-.9M3.6 13.6l3.3.9-.9 3.3M18 6.2l-.9 3.3 3.3.9"/>
+    </svg>
+    <div class="title">
+      <h1>Powder Day Finder</h1>
+      <p>ID · MT · CO · OR · WA · UT · WY</p>
+    </div>
+    <button class="homechip" id="homechip" data-action="open-home"></button>
+  </header>
+
+  <section class="panel" id="home-panel" hidden>
+    <h2>Where are you driving from?</h2>
+    <p>Drive times are figured from here. It's saved on this phone only.</p>
+    <div><button class="btn" id="geo" data-action="geo">Use my location</button></div>
+    <form id="city-form" class="field">
+      <label class="label" for="city">Or search for a city</label>
+      <div class="search">
+        <input id="city" type="search" placeholder="e.g. Boise" autocomplete="off" enterkeyhint="search">
+        <button class="btn ghost" type="submit">Search</button>
+      </div>
+    </form>
+    <div class="results" id="city-results"></div>
+    <div class="field">
+      <span class="label">Quick picks</span>
+      <div class="picks" id="quick-picks"></div>
+    </div>
+    <p class="msg" id="home-msg" aria-live="polite"></p>
+    <div class="panel-f"><button class="linkbtn" data-action="close-home">Close</button></div>
+  </section>
+
+  <div class="sticky">
+    <div class="days" id="days" aria-label="Ski day"></div>
+    <div class="tabs" role="tablist" aria-label="View">
+      <button class="tab" role="tab" id="tab-resort" data-tab="resort">By state</button>
+      <button class="tab" role="tab" id="tab-best" data-tab="best">Best bets</button>
+      <button class="tab" role="tab" id="tab-top3" data-tab="top3">Top 3 by state</button>
+    </div>
+  </div>
+
+  <div class="status" id="status" aria-live="polite"></div>
+  <main id="view"></main>
+
+  <details class="legend" id="legend">
+    <summary>How the tiers work</summary>
+    <ul id="legend-list"></ul>
+    <p class="note">Each ski day gets two snow totals. <b>Overnight + day</b> counts snow from 6 pm the night before until 4 pm that day, the snow on the main runs that gets skied off first. <b>24 h before 9 am</b> counts the snow in the day before first chair, closer to what you'll find off the beaten path. The tier uses whichever is larger.</p>
+    <p class="note">The big number is the average of two independent forecasts, the National Weather Service and Open-Meteo. Low and High are the two forecasts themselves. <b>Agreement</b> shows how closely they match: (low + 1) ÷ (high + 1), so 5″ vs 6″ is 86% (High) and 2″ vs 7.5″ is 35% (Low). When agreement is low, expect anything in the range. All numbers are forecasts, not measured snowfall. Drive times come from OpenStreetMap routing and don't account for road conditions.</p>
+  </details>
+
+  <footer>
+    <div><span class="label">Data</span>
+      <span class="mode" role="group" aria-label="Data source">
+        <button id="mode-live" data-mode="live">Live</button>
+        <button id="mode-demo" data-mode="demo">Demo</button>
+      </span>
+    </div>
+    <p>Forecasts: Open-Meteo and the National Weather Service (api.weather.gov). Drive times: OSRM, using map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Free, no account needed. Demo mode uses made-up numbers so you can see every tier.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- Resorts: [id, name, state, lat, lon, time zone] ----------
+  const STATES = { CO: "Colorado", ID: "Idaho", MT: "Montana", OR: "Oregon", UT: "Utah", WA: "Washington", WY: "Wyoming" };
+  const ROWS = [
+    ["sunvalley", "Sun Valley", "ID", 43.6650, -114.3900, "America/Boise"],
+    ["bogus", "Bogus Basin", "ID", 43.7640, -116.1030, "America/Boise"],
+    ["brundage", "Brundage", "ID", 45.0040, -116.1550, "America/Boise"],
+    ["tamarack", "Tamarack", "ID", 44.6710, -116.1230, "America/Boise"],
+    ["schweitzer", "Schweitzer", "ID", 48.3678, -116.6227, "America/Los_Angeles"],
+    ["silvermtn", "Silver Mountain", "ID", 47.4980, -116.1210, "America/Los_Angeles"],
+    ["lookout", "Lookout Pass", "ID", 47.4560, -115.6970, "America/Los_Angeles"],
+    ["pomerelle", "Pomerelle", "ID", 42.3180, -113.6040, "America/Boise"],
+    ["kellycanyon", "Kelly Canyon", "ID", 43.6450, -111.6230, "America/Boise"],
+    ["soldier", "Soldier Mountain", "ID", 43.4860, -114.8300, "America/Boise"],
+    ["magicmtn", "Magic Mountain", "ID", 42.1830, -114.2860, "America/Boise"],
+    ["pebblecreek", "Pebble Creek", "ID", 42.7700, -112.1060, "America/Boise"],
+    ["bigsky", "Big Sky", "MT", 45.2860, -111.4010, "America/Denver"],
+    ["whitefish", "Whitefish Mountain", "MT", 48.4820, -114.3560, "America/Denver"],
+    ["bridger", "Bridger Bowl", "MT", 45.8170, -110.8980, "America/Denver"],
+    ["redlodge", "Red Lodge Mountain", "MT", 45.1900, -109.3360, "America/Denver"],
+    ["discovery", "Discovery", "MT", 46.2480, -113.2390, "America/Denver"],
+    ["losttrail", "Lost Trail", "MT", 45.6930, -113.9500, "America/Denver"],
+    ["snowbowl", "Montana Snowbowl", "MT", 47.0140, -113.9990, "America/Denver"],
+    ["blacktail", "Blacktail Mountain", "MT", 48.0130, -114.3660, "America/Denver"],
+    ["showdown", "Showdown", "MT", 46.8350, -110.7020, "America/Denver"],
+    ["greatdivide", "Great Divide", "MT", 46.7530, -112.3130, "America/Denver"],
+    ["maverick", "Maverick Mountain", "MT", 45.4340, -113.1330, "America/Denver"],
+    ["turner", "Turner Mountain", "MT", 48.6060, -115.6370, "America/Denver"],
+    ["tetonpass", "Teton Pass Ski Area", "MT", 47.9300, -112.8060, "America/Denver"],
+    ["vail", "Vail", "CO", 39.6061, -106.3550, "America/Denver"],
+    ["beavercreek", "Beaver Creek", "CO", 39.6040, -106.5160, "America/Denver"],
+    ["breck", "Breckenridge", "CO", 39.4817, -106.0384, "America/Denver"],
+    ["keystone", "Keystone", "CO", 39.6050, -105.9440, "America/Denver"],
+    ["abasin", "Arapahoe Basin", "CO", 39.6420, -105.8720, "America/Denver"],
+    ["copper", "Copper Mountain", "CO", 39.5010, -106.1560, "America/Denver"],
+    ["loveland", "Loveland", "CO", 39.6800, -105.8980, "America/Denver"],
+    ["winterpark", "Winter Park", "CO", 39.8868, -105.7625, "America/Denver"],
+    ["eldora", "Eldora", "CO", 39.9370, -105.5830, "America/Denver"],
+    ["steamboat", "Steamboat", "CO", 40.4572, -106.8045, "America/Denver"],
+    ["howelsen", "Howelsen Hill", "CO", 40.4830, -106.8380, "America/Denver"],
+    ["granby", "Granby Ranch", "CO", 40.0440, -105.9060, "America/Denver"],
+    ["snowmass", "Snowmass", "CO", 39.2084, -106.9490, "America/Denver"],
+    ["aspenmtn", "Aspen Mountain", "CO", 39.1860, -106.8180, "America/Denver"],
+    ["highlands", "Aspen Highlands", "CO", 39.1820, -106.8560, "America/Denver"],
+    ["buttermilk", "Buttermilk", "CO", 39.2050, -106.8610, "America/Denver"],
+    ["sunlight", "Sunlight", "CO", 39.3990, -107.3380, "America/Denver"],
+    ["skicooper", "Ski Cooper", "CO", 39.3610, -106.3010, "America/Denver"],
+    ["monarch", "Monarch", "CO", 38.5120, -106.3320, "America/Denver"],
+    ["crestedbutte", "Crested Butte", "CO", 38.8990, -106.9650, "America/Denver"],
+    ["powderhorn", "Powderhorn", "CO", 39.0690, -108.1510, "America/Denver"],
+    ["telluride", "Telluride", "CO", 37.9360, -107.8460, "America/Denver"],
+    ["purgatory", "Purgatory", "CO", 37.6300, -107.8140, "America/Denver"],
+    ["silverton", "Silverton Mountain", "CO", 37.8850, -107.6650, "America/Denver"],
+    ["wolfcreek", "Wolf Creek", "CO", 37.4720, -106.7930, "America/Denver"],
+    ["echo", "Echo Mountain", "CO", 39.6850, -105.5190, "America/Denver"],
+    ["alta", "Alta", "UT", 40.5884, -111.6386, "America/Denver"],
+    ["snowbird", "Snowbird", "UT", 40.5829, -111.6556, "America/Denver"],
+    ["brighton", "Brighton", "UT", 40.5980, -111.5832, "America/Denver"],
+    ["solitude", "Solitude", "UT", 40.6199, -111.5919, "America/Denver"],
+    ["parkcity", "Park City Mountain", "UT", 40.6514, -111.5080, "America/Denver"],
+    ["deervalley", "Deer Valley", "UT", 40.6374, -111.4783, "America/Denver"],
+    ["snowbasin", "Snowbasin", "UT", 41.2160, -111.8569, "America/Denver"],
+    ["powdermtn", "Powder Mountain", "UT", 41.3790, -111.7810, "America/Denver"],
+    ["nordicvalley", "Nordic Valley", "UT", 41.3100, -111.8650, "America/Denver"],
+    ["sundance", "Sundance", "UT", 40.3920, -111.5880, "America/Denver"],
+    ["beavermtn", "Beaver Mountain", "UT", 41.9680, -111.5440, "America/Denver"],
+    ["cherrypeak", "Cherry Peak", "UT", 41.9250, -111.6920, "America/Denver"],
+    ["brianhead", "Brian Head", "UT", 37.7020, -112.8500, "America/Denver"],
+    ["eaglepoint", "Eagle Point", "UT", 38.3200, -112.3830, "America/Denver"],
+    ["jackson", "Jackson Hole", "WY", 43.5875, -110.8279, "America/Denver"],
+    ["targhee", "Grand Targhee", "WY", 43.7880, -110.9580, "America/Denver"],
+    ["snowking", "Snow King", "WY", 43.4730, -110.7590, "America/Denver"],
+    ["whitepine", "White Pine", "WY", 42.9780, -109.7570, "America/Denver"],
+    ["snowyrange", "Snowy Range", "WY", 41.3460, -106.1800, "America/Denver"],
+    ["hogadon", "Hogadon Basin", "WY", 42.7460, -106.3300, "America/Denver"],
+    ["antelopebutte", "Antelope Butte", "WY", 44.5300, -107.4800, "America/Denver"],
+    ["sleepinggiant", "Sleeping Giant", "WY", 44.4700, -109.9200, "America/Denver"],
+    ["meadowlark", "Meadowlark", "WY", 44.1700, -107.2100, "America/Denver"],
+    ["crystal", "Crystal Mountain", "WA", 46.9350, -121.4750, "America/Los_Angeles"],
+    ["stevens", "Stevens Pass", "WA", 47.7450, -121.0890, "America/Los_Angeles"],
+    ["snoqualmie", "Summit at Snoqualmie", "WA", 47.4210, -121.4140, "America/Los_Angeles"],
+    ["mtbaker", "Mt. Baker", "WA", 48.8570, -121.6650, "America/Los_Angeles"],
+    ["whitepass", "White Pass", "WA", 46.6370, -121.3910, "America/Los_Angeles"],
+    ["missionridge", "Mission Ridge", "WA", 47.2920, -120.3990, "America/Los_Angeles"],
+    ["49north", "49 Degrees North", "WA", 48.2950, -117.5630, "America/Los_Angeles"],
+    ["mtspokane", "Mt. Spokane", "WA", 47.9210, -117.1130, "America/Los_Angeles"],
+    ["bluewood", "Bluewood", "WA", 46.0820, -117.8510, "America/Los_Angeles"],
+    ["louploup", "Loup Loup", "WA", 48.3920, -119.9030, "America/Los_Angeles"],
+    ["bachelor", "Mt. Bachelor", "OR", 43.9790, -121.6880, "America/Los_Angeles"],
+    ["meadows", "Mt. Hood Meadows", "OR", 45.3310, -121.6650, "America/Los_Angeles"],
+    ["timberline", "Timberline", "OR", 45.3310, -121.7110, "America/Los_Angeles"],
+    ["skibowl", "Mt. Hood Skibowl", "OR", 45.3020, -121.7720, "America/Los_Angeles"],
+    ["hoodoo", "Hoodoo", "OR", 44.4080, -121.8700, "America/Los_Angeles"],
+    ["willamette", "Willamette Pass", "OR", 43.6000, -122.0330, "America/Los_Angeles"],
+    ["ashland", "Mt. Ashland", "OR", 42.0800, -122.7150, "America/Los_Angeles"],
+    ["anthony", "Anthony Lakes", "OR", 44.9600, -118.2290, "America/Los_Angeles"],
+  ];
+  const RESORTS = ROWS.map(([id, name, state, lat, lon, tz]) => ({ id, name, state, lat, lon, tz }));
+  const BY_ID = Object.fromEntries(RESORTS.map(r => [r.id, r]));
+  const QUICK_PICKS = [
+    ["Boise, Idaho", 43.6150, -116.2023], ["Idaho Falls, Idaho", 43.4917, -112.0339],
+    ["Salt Lake City, Utah", 40.7608, -111.8910], ["Denver, Colorado", 39.7392, -104.9903],
+    ["Colorado Springs, Colorado", 38.8339, -104.8214], ["Bozeman, Montana", 45.6770, -111.0429],
+    ["Missoula, Montana", 46.8721, -113.9940], ["Jackson, Wyoming", 43.4799, -110.7624],
+    ["Seattle, Washington", 47.6062, -122.3321], ["Spokane, Washington", 47.6588, -117.4260],
+    ["Portland, Oregon", 45.5152, -122.6784], ["Bend, Oregon", 44.0582, -121.3153],
+  ];
+  const HOME_TZ = "America/Denver";
+  const HOUR = 3600e3;
+  const CACHE_MIN = 30;
+
+  // ---------- Tiers ----------
+  const TIERS = [
+    { n: 1, label: "Chop",            range: "under ½″" },
+    { n: 2, label: "Decent",          range: "½ to 3″" },
+    { n: 3, label: "Worth the drive", range: "3 to 6″" },
+    { n: 4, label: "Call in sick",    range: "6 to 12″" },
+    { n: 5, label: "Drop everything", range: "over 12″" },
+  ];
+  function tierFor(inches) {
+    if (inches == null) return null;
+    if (inches < 0.5) return TIERS[0];
+    if (inches < 3) return TIERS[1];
+    if (inches < 6) return TIERS[2];
+    if (inches <= 12) return TIERS[3];
+    return TIERS[4];
+  }
+
+  // ---------- Storage (best effort) ----------
+  const store = {
+    get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+
+  // ---------- Dates & time zones ----------
+  const dtfCache = {};
+  function partsIn(ms, tz) {
+    const f = dtfCache[tz] || (dtfCache[tz] = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit",
+    }));
+    const p = {};
+    for (const x of f.formatToParts(new Date(ms))) p[x.type] = x.value;
+    return p;
+  }
+  function tzOffset(ms, tz) {
+    const p = partsIn(ms, tz);
+    return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - ms;
+  }
+  const utcMemo = new Map();
+  function localToUtc(key, hour, tz) {
+    const memoKey = key + "|" + hour + "|" + tz;
+    if (utcMemo.has(memoKey)) return utcMemo.get(memoKey);
+    const [y, m, d] = key.split("-").map(Number);
+    const guess = Date.UTC(y, m - 1, d, hour);
+    const off = tzOffset(guess, tz);
+    let ms = guess - off;
+    const off2 = tzOffset(ms, tz);
+    if (off2 !== off) ms = guess - off2;
+    utcMemo.set(memoKey, ms);
+    return ms;
+  }
+  function todayKey(tz) {
+    const p = partsIn(Date.now(), tz);
+    return `${p.year}-${p.month}-${p.day}`;
+  }
+  function addDays(key, n) {
+    const [y, m, d] = key.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+  }
+  function dow(key) {
+    const [y, m, d] = key.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  }
+  const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function shortDate(key) { const [, m, d] = key.split("-").map(Number); return `${MO[m - 1]} ${d}`; }
+  function dayKeys() { const t = todayKey(HOME_TZ); return Array.from({ length: 7 }, (_, i) => addDays(t, i)); }
+  function weekendKeys() {
+    const t = todayKey(HOME_TZ), w = dow(t);
+    if (w === 0) return [t];
+    const sat = addDays(t, 6 - w);
+    return [sat, addDays(sat, 1)];
+  }
+
+  // ---------- Hourly series: { t0: utc ms of first hour, v: [inches per hour | null] } ----------
+  function seriesSum(s, from, to) {
+    if (!s) return null;
+    let sum = 0;
+    for (let t = from; t < to; t += HOUR) {
+      const i = Math.round((t - s.t0) / HOUR);
+      if (i < 0 || i >= s.v.length || s.v[i] == null) return null;
+      sum += s.v[i];
+    }
+    return sum;
+  }
+  function durHours(d) {
+    const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/.exec(d || "");
+    if (!m) return 1;
+    return Math.max(1, (+(m[1] || 0)) * 24 + (+(m[2] || 0)) + Math.round((+(m[3] || 0)) / 60));
+  }
+  function parseNwsSnow(prop) {
+    const vals = prop && prop.values;
+    if (!vals || !vals.length) return null;
+    const uom = prop.uom || "wmoUnit:mm";
+    const toIn = /:cm$/.test(uom) ? 1 / 2.54 : /:m$/.test(uom) ? 39.37 : 1 / 25.4;
+    const items = vals.map(x => {
+      const [st, du] = x.validTime.split("/");
+      return { start: Date.parse(st), hrs: durHours(du), val: x.value };
+    });
+    const t0 = Math.min(...items.map(i => i.start));
+    const end = Math.max(...items.map(i => i.start + i.hrs * HOUR));
+    const v = new Array(Math.round((end - t0) / HOUR)).fill(null);
+    for (const it of items) {
+      if (it.val == null) continue;
+      const per = Math.round(((it.val * toIn) / it.hrs) * 100) / 100;
+      const i0 = Math.round((it.start - t0) / HOUR);
+      for (let k = 0; k < it.hrs; k++) v[i0 + k] = per;
+    }
+    return { t0, v };
+  }
+  function parseOpenMeteo(loc) {
+    // Times are GMT; each value is the snow that fell in the hour before that time.
+    const t = loc.hourly.time;
+    return { t0: Date.parse(t[0] + "Z") - HOUR, v: loc.hourly.snowfall.map(x => (x == null ? null : Math.round(x * 100) / 100)) };
+  }
+
+  // ---------- Fetching ----------
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function getJSON(url, opts = {}, tries = 2, timeoutMs = 15000) {
+    let lastErr;
+    for (let a = 0; a < tries; a++) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), timeoutMs);
+      try {
+        const r = await fetch(url, { ...opts, signal: ctl.signal });
+        if (r.ok) return await r.json();
+        lastErr = new Error("HTTP " + r.status);
+        if (r.status < 500) break;
+      } catch (e) {
+        lastErr = e;
+      } finally {
+        clearTimeout(timer);
+      }
+      if (a < tries - 1) await sleep(900);
+    }
+    throw lastErr;
+  }
+  const NWS_OPTS = { headers: { Accept: "application/geo+json" } };
+
+  async function fetchOpenMeteo() {
+    const out = [];
+    for (let i = 0; i < RESORTS.length; i += 50) {
+      const chunk = RESORTS.slice(i, i + 50);
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${chunk.map(r => r.lat).join(",")}` +
+        `&longitude=${chunk.map(r => r.lon).join(",")}` +
+        `&hourly=snowfall&past_days=1&forecast_days=9&timezone=GMT&precipitation_unit=inch`;
+      const j = await getJSON(url, {}, 1, 10000);
+      (Array.isArray(j) ? j : [j]).forEach(loc => out.push(parseOpenMeteo(loc)));
+    }
+    return out;
+  }
+  async function pool(items, n, fn) {
+    let i = 0;
+    await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) await fn(items[i++]); }));
+  }
+  async function nwsPoints(r) {
+    const key = "pf.pts." + r.id;
+    let pts = store.get(key);
+    if (!pts) {
+      const p = await getJSON(`https://api.weather.gov/points/${r.lat},${r.lon}`, NWS_OPTS);
+      pts = { grid: p.properties.forecastGridData, forecast: p.properties.forecast };
+      store.set(key, pts);
+    }
+    return pts;
+  }
+  async function fetchNwsSnow(r) {
+    const g = await getJSON((await nwsPoints(r)).grid, NWS_OPTS);
+    return parseNwsSnow(g.properties.snowfallAmount);
+  }
+  async function fetchNwsText(r) {
+    const f = await getJSON((await nwsPoints(r)).forecast, NWS_OPTS);
+    return f.properties.periods.map(p => ({
+      name: p.name, start: p.startTime.slice(0, 10), day: p.isDaytime,
+      short: p.shortForecast, detail: p.detailedForecast, temp: p.temperature, unit: p.temperatureUnit,
+    }));
+  }
+
+  // ---------- Demo data (made up, so every tier shows) ----------
+  function hash01(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0) / 4294967295;
+  }
+  const DEMO_STORMS = { // [first weekend day storm, second day storm] in inches, before the per-resort factor
+    UT: [9, 1], WY: [8, 2], ID: [6, 1], MT: [3, 6], CO: [1, 8], WA: [2, 8], OR: [3, 7],
+  };
+  function addStorm(v, t0, startMs, hours, total) {
+    let w = 0; const ws = [];
+    for (let k = 0; k < hours; k++) { const x = Math.sin(Math.PI * (k + 0.5) / hours); ws.push(x); w += x; }
+    for (let k = 0; k < hours; k++) {
+      const i = Math.round((startMs - t0) / HOUR) + k;
+      if (i >= 0 && i < v.length) v[i] += total * ws[k] / w;
+    }
+  }
+  function demoSeries(r, scale) {
+    const today = todayKey(HOME_TZ), wk = weekendKeys();
+    const first = wk[0], second = wk[1] || addDays(wk[0], 1);
+    const f = 0.35 + 1.3 * hash01(r.id), [s1, s2] = DEMO_STORMS[r.state];
+    const t0 = localToUtc(addDays(today, -1), 0, r.tz);
+    const v = new Array(24 * 10).fill(0);
+    addStorm(v, t0, localToUtc(addDays(first, -1), 20, r.tz), 12, s1 * f * scale);
+    addStorm(v, t0, localToUtc(second, 2, r.tz), 12, s2 * f * scale);
+    addStorm(v, t0, localToUtc(addDays(today, 1), 14, r.tz), 8, 1.4 * hash01(r.id + "d") * scale);
+    return { t0, v };
+  }
+  function buildDemo() {
+    const resorts = {};
+    RESORTS.forEach(r => (resorts[r.id] = { om: demoSeries(r, 1), nws: demoSeries(r, 0.7 + 1.1 * hash01(r.id + "n")) }));
+    return { kind: "demo", ts: Date.now(), resorts };
+  }
+  function demoText(inches, isDay, temp) {
+    const hl = isDay ? "High" : "Low";
+    if (inches < 0.3) return { short: isDay ? "Mostly Sunny" : "Mostly Clear", detail: `${isDay ? "Mostly sunny" : "Mostly clear"}. ${hl} near ${temp}.` };
+    if (inches < 1) return { short: "Chance Snow Showers", detail: `A chance of snow showers. ${hl} near ${temp}. Little or no snow accumulation expected.` };
+    const lo = Math.max(1, Math.floor(inches * 0.8)), hi = Math.ceil(inches * 1.2);
+    return { short: inches > 6 ? "Heavy Snow" : "Snow", detail: `Snow. ${hl} near ${temp}. New snow accumulation of ${lo} to ${hi} inches possible.` };
+  }
+  function demoPeriods(r) {
+    const snow = data.resorts[r.id].nws;
+    const today = todayKey(HOME_TZ), periods = [];
+    const base = 22 + Math.round(12 * hash01(r.id + "t"));
+    for (let d = 0; d < 8; d++) {
+      const key = addDays(today, d);
+      const daySnow = seriesSum(snow, localToUtc(key, 6, r.tz), localToUtc(key, 18, r.tz)) || 0;
+      const nightSnow = seriesSum(snow, localToUtc(key, 18, r.tz), localToUtc(addDays(key, 1), 6, r.tz)) || 0;
+      const hi = base + ((d * 5) % 9), lo = hi - 14;
+      const dt = demoText(daySnow, true, hi), nt = demoText(nightSnow, false, lo);
+      periods.push({ name: d === 0 ? "Today" : WD[dow(key)], start: key, day: true, short: dt.short, detail: dt.detail, temp: hi, unit: "F" });
+      periods.push({ name: d === 0 ? "Tonight" : WD[dow(key)] + " Night", start: key, day: false, short: nt.short, detail: nt.detail, temp: lo, unit: "F" });
+    }
+    return periods;
+  }
+
+  // ---------- Evaluation ----------
+  function evalSeries(s, r, key) {
+    const prev = addDays(key, -1);
+    const a = seriesSum(s, localToUtc(prev, 18, r.tz), localToUtc(key, 16, r.tz));
+    const b = seriesSum(s, localToUtc(prev, 9, r.tz), localToUtc(key, 9, r.tz));
+    const vals = [a, b].filter(x => x != null);
+    const inches = vals.length ? Math.max(...vals) : null;
+    return { key, a, b, inches, tier: tierFor(inches) };
+  }
+  // Estimate = average of the NWS and Open-Meteo totals; low/high = the two totals;
+  // agreement = (low + 1) / (high + 1), so tiny amounts like 0″ vs 0.3″ still count as agreeing.
+  function evalDay(r, key) {
+    const d = data && data.resorts[r.id];
+    if (!d) return null;
+    const n = d.nws ? evalSeries(d.nws, r, key) : null;
+    const o = d.om ? evalSeries(d.om, r, key) : null;
+    const vals = [n, o].filter(x => x && x.inches != null).map(x => x.inches);
+    if (!vals.length) return { key, n, o, inches: null, tier: null };
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    const inches = vals.reduce((s, x) => s + x, 0) / vals.length;
+    const agree = vals.length === 2 ? Math.round(((lo + 1) / (hi + 1)) * 100) : null;
+    return { key, n, o, lo, hi, inches, agree, tier: tierFor(inches) };
+  }
+  const agreeLabel = p => (p == null ? null : p >= 70 ? "High" : p >= 40 ? "Medium" : "Low");
+  function bestOf(evals) {
+    let best = null;
+    for (const e of evals) if (e && e.inches != null && (!best || e.inches > best.inches)) best = e;
+    return best;
+  }
+  function selectedDays() {
+    if (ui.day !== "weekend" && !dayKeys().includes(ui.day)) ui.day = "weekend";
+    return ui.day === "weekend" ? weekendKeys() : [ui.day];
+  }
+  function dayLabel(key) {
+    const t = todayKey(HOME_TZ);
+    if (key === t) return "Today";
+    if (key === addDays(t, 1)) return "Tomorrow";
+    return WD[dow(key)];
+  }
+
+  // ---------- Drive times ----------
+  let home = store.get("pf.home");           // { label, lat, lon }
+  let drive = null;                          // { key, est, loading, secs: { id: seconds } }
+  const homeKey = h => h.lat.toFixed(3) + "," + h.lon.toFixed(3);
+  function kmBetween(a, b) {
+    const rad = Math.PI / 180, dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+    const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(x));
+  }
+  const estimateSecs = r => (kmBetween(home, r) * 1.35 / 85) * 3600;   // straight line, padded for mountain roads
+  async function loadDrive() {
+    if (!home) { drive = null; render(); return; }
+    const key = homeKey(home);
+    const cached = store.get("pf.drive");
+    if (cached && cached.key === key && !cached.est) { drive = cached; render(); return; }
+    drive = { key, loading: true, secs: {} };
+    render();
+    let next;
+    try {
+      const coords = [home, ...RESORTS].map(p => `${p.lon.toFixed(4)},${p.lat.toFixed(4)}`).join(";");
+      const j = await getJSON(`https://router.project-osrm.org/table/v1/driving/${coords}?sources=0&annotations=duration`);
+      if (j.code !== "Ok") throw new Error(j.code);
+      const secs = {};
+      RESORTS.forEach((r, i) => { const s = j.durations[0][i + 1]; secs[r.id] = s == null ? estimateSecs(r) : s; });
+      next = { key, est: false, secs };
+      store.set("pf.drive", next);
+    } catch {
+      const secs = {};
+      RESORTS.forEach(r => (secs[r.id] = estimateSecs(r)));
+      next = { key, est: true, secs };
+    }
+    if (home && homeKey(home) === key) { drive = next; render(); }
+  }
+  function fmtDrive(secs, est) {
+    let m = Math.round(secs / 60);
+    if (est) m = Math.max(15, Math.round(m / 15) * 15);
+    const txt = m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? " " + (m % 60) + " min" : ""}`;
+    return (est ? "about " : "") + txt + " drive";
+  }
+  function driveText(r) {
+    if (!home || !drive) return "";
+    if (drive.loading) return "drive time loading…";
+    const s = drive.secs[r.id];
+    return s == null ? "" : fmtDrive(s, drive.est);
+  }
+
+  // ---------- State ----------
+  const saved = store.get("pf.ui") || {};
+  const ui = {
+    tab: ["resort", "best", "top3"].includes(saved.tab) ? saved.tab : "resort",
+    state: STATES[saved.state] ? saved.state : "UT",
+    resort: saved.resort || "all",
+    day: saved.day || "weekend",
+    mode: saved.mode === "demo" ? "demo" : "live",
+    showAll: false,
+  };
+  let data = null;          // { kind, ts, resorts: { id: { om } } }
+  let status = { kind: "loading" };
+  const texts = {};         // id -> { state: 'loading'|'ok'|'error', periods } (NWS forecast text)
+  const openNws = new Set();
+  const saveUi = () => store.set("pf.ui", { tab: ui.tab, state: ui.state, resort: ui.resort, day: ui.day, mode: ui.mode });
+
+  // ---------- Rendering helpers ----------
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = x => (x == null ? "—" : x < 0.05 ? "0" : x.toFixed(1));
+  function badge(t, small) {
+    if (!t) return `<span class="badge none">No forecast yet</span>`;
+    return small
+      ? `<span class="badge sm t${t.n}" title="Tier ${t.n}: ${esc(t.label)}"><b>${t.n}</b></span>`
+      : `<span class="badge t${t.n}"><b>${t.n}</b>${esc(t.label)}</span>`;
+  }
+  const PIN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`;
+
+  function renderHomeChip() {
+    $("#homechip").innerHTML = home
+      ? `${PIN}<span><em>Driving from</em> <b>${esc(home.label)}</b></span><span class="chg">Change</span>`
+      : `${PIN}<span><b>Set your home</b> <em>to see drive times</em></span><span class="chg">Set</span>`;
+  }
+  function renderDays() {
+    const wk = weekendKeys();
+    const wkSub = wk.length === 2 ? `${WD[dow(wk[0])]}–${WD[dow(wk[1])]}` : "Sun";
+    const chips = [`<button class="chip" data-day="weekend" aria-pressed="${ui.day === "weekend"}">This weekend<small>${wkSub}</small></button>`]
+      .concat(dayKeys().map(k => `<button class="chip" data-day="${k}" aria-pressed="${ui.day === k}">${dayLabel(k)}<small>${shortDate(k)}</small></button>`));
+    $("#days").innerHTML = chips.join("");
+  }
+  function renderTabs() {
+    document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === ui.tab)));
+    document.querySelectorAll(".mode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === ui.mode)));
+  }
+  function ago(ts) {
+    const m = Math.round((Date.now() - ts) / 60000);
+    if (m < 1) return "just now";
+    if (m < 60) return `${m} min ago`;
+    const h = Math.round(m / 60);
+    return `${h} hr${h > 1 ? "s" : ""} ago`;
+  }
+  function renderStatus() {
+    const el = $("#status");
+    el.className = "status";
+    const driveNote = home && drive && drive.est && !drive.loading ? `<span>Drive times are rough estimates because the routing service didn't answer.</span>` : "";
+    if (status.kind === "loading") {
+      el.innerHTML = `<span class="live-dot"></span><span>Getting forecasts: Open-Meteo ${status.om || "loading"}, NWS ${status.nwsDone || 0} of ${RESORTS.length} resorts…</span>`;
+    } else if (status.kind === "live") {
+      const ids = Object.keys(data.resorts);
+      const noNws = ids.filter(id => !data.resorts[id].nws).length, noOm = ids.filter(id => !data.resorts[id].om).length;
+      const gaps = [noNws && `the NWS didn't answer for ${noNws} resort${noNws > 1 ? "s" : ""}`, noOm && `Open-Meteo didn't answer for ${noOm}`].filter(Boolean);
+      el.innerHTML = `<span class="live-dot"></span><span>Live forecasts · updated ${ago(data.ts)}</span>` +
+        `<button class="linkbtn" data-action="refresh">Refresh</button>` +
+        (gaps.length ? `<span>Some resorts show one forecast only: ${gaps.join(" and ")}.</span>` : "") + driveNote;
+    } else if (status.kind === "demo") {
+      el.className = "status warn";
+      el.innerHTML = `<span class="demo-dot"></span><span><b>Demo data.</b> These snow numbers are made up to show how the app works.</span>` +
+        `<button class="linkbtn" data-action="go-live">Use live forecasts</button>` + driveNote;
+    } else if (status.kind === "fallback") {
+      el.className = "status warn";
+      el.innerHTML = `<span class="demo-dot"></span><span><b>Showing demo data.</b> This page couldn't reach the weather services. Open the app from its own web address to see live forecasts.</span>` +
+        `<button class="linkbtn" data-action="refresh">Try again</button>` + driveNote;
+    }
+  }
+
+  function rowHtml(e) {
+    const lbl = `<div class="day">${dayLabel(e.key)}<span>${shortDate(e.key)}</span></div>`;
+    if (e.inches == null) {
+      return `<div class="row">${lbl}<div class="amt na">Beyond the forecast range</div><div class="tier"></div><div class="win"></div></div>`;
+    }
+    const lab = agreeLabel(e.agree);
+    const spread = e.agree != null
+      ? `<span>Low <strong>${fmt(e.lo)}″</strong> · High <strong>${fmt(e.hi)}″</strong></span>
+         <span class="agree a-${lab.toLowerCase()}"><i></i>${lab} agreement · ${e.agree}%</span>`
+      : `<span>Only ${e.n && e.n.inches != null ? "NWS" : "Open-Meteo"} has a forecast${status.kind === "loading" ? " so far" : ""}</span>`;
+    return `<div class="row">${lbl}
+      <div class="amt">${fmt(e.inches)}″</div>
+      <div class="tier">${badge(e.tier, true)}</div>
+      <div class="win">${spread}</div></div>`;
+  }
+  function detailsHtml(r) {
+    const t = texts[r.id];
+    const cell = (x, k) => (x && x[k] != null ? fmt(x[k]) + "″" : "—");
+    const parts = [];
+    for (const key of selectedDays()) {
+      const e = evalDay(r, key), prev = addDays(key, -1);
+      const table = e ? `<div class="tbl"><table>
+          <thead><tr><th></th><th>Overnight + day</th><th>24 h before 9 am</th></tr></thead>
+          <tbody>
+            <tr><th>NWS</th><td>${cell(e.n, "a")}</td><td>${cell(e.n, "b")}</td></tr>
+            <tr><th>Open-Meteo</th><td>${cell(e.o, "a")}</td><td>${cell(e.o, "b")}</td></tr>
+          </tbody></table></div>` : "";
+      let text = "";
+      if (!t || t.state === "loading") text = `<p>Loading NWS forecast text…</p>`;
+      else if (t.state === "error") text = `<p>The NWS forecast text didn't load. <button class="linkbtn" data-action="text-retry" data-id="${r.id}">Try again</button></p>`;
+      else {
+        const dp = t.periods.find(p => p.day && p.start === key);
+        const np = t.periods.find(p => !p.day && p.start === prev);
+        text = [np && `<p><b>${esc(np.name)}:</b> ${esc(np.detail)}</p>`, dp && `<p><b>${esc(dp.name)}:</b> ${esc(dp.detail)}</p>`].filter(Boolean).join("")
+          || `<p>No NWS forecast text for this day yet.</p>`;
+      }
+      parts.push(`<div class="dd"><h4>${dayLabel(key)} ${shortDate(key)}</h4>${table}${text}</div>`);
+    }
+    return parts.join("");
+  }
+  function cardHtml(r) {
+    const d = data && data.resorts[r.id];
+    const dt = driveText(r);
+    const sub = `${STATES[r.state]}${dt ? ` · <b>${esc(dt)}</b>` : ""}`;
+    const head = t => `<div class="card-h"><div><h3>${esc(r.name)}</h3><p class="sub">${sub}</p></div>${t}</div>`;
+    if (!d || (!d.om && !d.nws)) {
+      return `<article class="card">${head("")}<div class="skeleton">${status.kind === "loading" ? "Loading forecast…" : "No forecast available right now."}</div></article>`;
+    }
+    const evals = selectedDays().map(k => evalDay(r, k));
+    const best = bestOf(evals);
+    const isOpen = openNws.has(r.id);
+    const report = `https://www.google.com/search?q=${encodeURIComponent(r.name + " " + STATES[r.state] + " snow report")}`;
+    const nwsLink = `https://forecast.weather.gov/MapClick.php?lat=${r.lat}&lon=${r.lon}`;
+    return `<article class="card">
+      ${head(badge(best && best.tier))}
+      <div class="rows">${evals.map(rowHtml).join("")}</div>
+      <details class="nws" data-nws="${r.id}"${isOpen ? " open" : ""}>
+        <summary>Forecast details and NWS text</summary>
+        <div class="nws-body">${isOpen ? detailsHtml(r) : ""}</div>
+      </details>
+      <div class="card-f">
+        <a href="${report}" target="_blank" rel="noopener">Resort snow report ↗</a>
+        <a href="${nwsLink}" target="_blank" rel="noopener">NWS point forecast ↗</a>
+      </div>
+    </article>`;
+  }
+
+  function ranked(list) {
+    const days = selectedDays();
+    return list.map(r => ({ r, best: bestOf(days.map(k => evalDay(r, k))) }))
+      .sort((x, y) => ((y.best ? y.best.inches : -1) - (x.best ? x.best.inches : -1)) || x.r.name.localeCompare(y.r.name));
+  }
+  function rankRowHtml(item, i, showState) {
+    const { r, best } = item;
+    const multi = selectedDays().length > 1;
+    const sub = [showState ? STATES[r.state] : null, driveText(r) || null, best && multi ? `best ${dayLabel(best.key)}` : null,
+      best && agreeLabel(best.agree) === "Low" ? "forecasts disagree" : null].filter(Boolean).join(" · ");
+    const range = best && best.agree != null ? `<small>${fmt(best.lo)}–${fmt(best.hi)}″</small>` : "";
+    return `<button class="rank-row" data-go="${r.id}">
+      <span class="rk">${i + 1}</span>
+      <span class="nm">${esc(r.name)}${sub ? `<small>${esc(sub)}</small>` : ""}</span>
+      <span class="amt">${best ? fmt(best.inches) + "″" : "—"}${range}</span>
+      ${badge(best && best.tier, true)}
+    </button>`;
+  }
+  function whenText() {
+    const days = selectedDays();
+    if (ui.day === "weekend") return `this weekend (${days.map(k => WD[dow(k)]).join(" & ")})`;
+    return dayLabel(days[0]) === "Today" ? "today" : `${WD[dow(days[0])]} ${shortDate(days[0])}`;
+  }
+
+  function renderView() {
+    const v = $("#view");
+    if (ui.tab === "resort") {
+      const inState = RESORTS.filter(r => r.state === ui.state);
+      if (ui.resort !== "all" && !inState.some(r => r.id === ui.resort)) ui.resort = "all";
+      const shown = ui.resort === "all" ? ranked(inState).map(x => x.r) : [BY_ID[ui.resort]];
+      v.innerHTML = `
+        <div class="list">
+          <div class="pickers">
+            <label class="field"><span class="label">State</span>
+              <select id="sel-state">${Object.entries(STATES).map(([k, n]) => `<option value="${k}"${k === ui.state ? " selected" : ""}>${n}</option>`).join("")}</select>
+            </label>
+            <label class="field"><span class="label">Resort</span>
+              <select id="sel-resort">
+                <option value="all"${ui.resort === "all" ? " selected" : ""}>All ${inState.length} ${STATES[ui.state]} resorts</option>
+                ${inState.slice().sort((a, b) => a.name.localeCompare(b.name)).map(r => `<option value="${r.id}"${r.id === ui.resort ? " selected" : ""}>${esc(r.name)}</option>`).join("")}
+              </select>
+            </label>
+          </div>
+          ${ui.resort === "all" ? `<p class="intro">Sorted by forecast new snow for ${esc(whenText())}.</p>` : ""}
+          ${shown.map(cardHtml).join("")}
+        </div>`;
+    } else if (ui.tab === "best") {
+      const all = ranked(RESORTS);
+      const list = ui.showAll ? all : all.slice(0, 15);
+      v.innerHTML = `<div class="list">
+        <p class="intro">All ${RESORTS.length} resorts ranked by forecast new snow for ${esc(whenText())}. Tap one for details.</p>
+        <section class="rank"><h2>Best bets</h2>${list.map((x, i) => rankRowHtml(x, i, true)).join("")}
+          ${ui.showAll ? "" : `<button class="more" data-action="show-all">Show all ${RESORTS.length} resorts</button>`}
+        </section>
+      </div>`;
+    } else {
+      v.innerHTML = `<div class="list">
+        <p class="intro">The three snowiest resorts in each state for ${esc(whenText())}.</p>
+        ${Object.entries(STATES).map(([k, n]) => `<section class="rank"><h2>${n}</h2>${ranked(RESORTS.filter(r => r.state === k)).slice(0, 3).map((x, i) => rankRowHtml(x, i, false)).join("")}</section>`).join("")}
+      </div>`;
+    }
+  }
+  function renderLegend() {
+    $("#legend-list").innerHTML = TIERS.map(t => `<li>${badge(t)}<span class="rng">${t.range}</span></li>`).join("");
+  }
+  function renderQuickPicks() {
+    $("#quick-picks").innerHTML = QUICK_PICKS.map((p, i) => `<button class="pick" data-quick="${i}">${esc(p[0].split(",")[0])}</button>`).join("");
+  }
+
+  // Throttled: many forecasts arrive one by one, so redraw at most every 60 ms.
+  let pending = 0;
+  function render() {
+    if (pending) return;
+    pending = setTimeout(() => { pending = 0; renderHomeChip(); renderDays(); renderTabs(); renderStatus(); renderView(); }, 60);
+  }
+
+  // ---------- Loading ----------
+  // Open-Meteo answers for all resorts in one or two requests; NWS needs one request per resort,
+  // so its numbers fill in over a few seconds. Each resort uses whatever has arrived.
+  let loadId = 0;
+  async function loadLive(force) {
+    const id = ++loadId;
+    if (!force) {
+      const c = store.get("pf.cache.v3");
+      if (c && Date.now() - c.ts < CACHE_MIN * 60000) { data = c; status = { kind: "live" }; render(); return; }
+    }
+    data = { kind: "live", ts: Date.now(), resorts: {} };
+    RESORTS.forEach(r => (data.resorts[r.id] = { om: null, nws: null }));
+    status = { kind: "loading", om: "loading", nwsDone: 0 };
+    render();
+    const omJob = fetchOpenMeteo()
+      .then(list => { if (id === loadId) { RESORTS.forEach((r, i) => (data.resorts[r.id].om = list[i])); status.om = "done"; render(); } })
+      .catch(() => { if (id === loadId) { status.om = "unavailable"; render(); } });
+    const nwsJob = pool(RESORTS, 6, async r => {
+      try {
+        const s = await fetchNwsSnow(r);
+        if (id === loadId && s) data.resorts[r.id].nws = s;
+      } catch {}
+      if (id === loadId) { status.nwsDone++; render(); }
+    });
+    await Promise.all([omJob, nwsJob]);
+    if (id !== loadId) return;
+    if (RESORTS.some(r => data.resorts[r.id].om || data.resorts[r.id].nws)) {
+      data.ts = Date.now();
+      store.set("pf.cache.v3", data);
+      status = { kind: "live" };
+    } else {
+      data = buildDemo();
+      status = { kind: "fallback" };
+    }
+    render();
+  }
+  async function loadText(r) {
+    if (texts[r.id] && texts[r.id].state !== "error") return;
+    if (data && data.kind === "demo") { texts[r.id] = { state: "ok", periods: demoPeriods(r) }; render(); return; }
+    texts[r.id] = { state: "loading" };
+    render();
+    try { texts[r.id] = { state: "ok", periods: await fetchNwsText(r) }; }
+    catch { texts[r.id] = { state: "error" }; }
+    render();
+  }
+  function start() {
+    for (const k in texts) delete texts[k];
+    if (ui.mode === "demo") { loadId++; data = buildDemo(); status = { kind: "demo" }; render(); }
+    else loadLive(false);
+    if (ui.tab === "resort" && ui.resort !== "all") { openNws.add(ui.resort); loadText(BY_ID[ui.resort]); }
+  }
+
+  // ---------- Home panel ----------
+  let cityResults = [];
+  function openHome(show) {
+    $("#home-panel").hidden = !show;
+    $("#home-msg").textContent = "";
+  }
+  function setHome(h) {
+    home = h;
+    store.set("pf.home", h);
+    openHome(false);
+    $("#city-results").innerHTML = "";
+    loadDrive();
+  }
+  async function searchCity(q) {
+    const msg = $("#home-msg");
+    if (!q.trim()) return;
+    msg.textContent = "Searching…";
+    try {
+      const j = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.trim())}&count=6&countryCode=US&language=en`);
+      cityResults = (j.results || []).map(x => ({ label: `${x.name}${x.admin1 ? ", " + x.admin1 : ""}`, lat: x.latitude, lon: x.longitude }));
+      $("#city-results").innerHTML = cityResults.map((c, i) => `<button class="pick" data-city="${i}">${esc(c.label)}</button>`).join("");
+      msg.textContent = cityResults.length ? "Pick your town:" : `No US places found for "${q.trim()}". Try a nearby larger town.`;
+    } catch {
+      msg.textContent = "City search isn't available from this page. Use a quick pick below.";
+    }
+  }
+  function useLocation() {
+    const msg = $("#home-msg");
+    if (!navigator.geolocation) { msg.textContent = "This browser can't share your location. Search for a city instead."; return; }
+    msg.textContent = "Finding your location…";
+    navigator.geolocation.getCurrentPosition(
+      pos => setHome({ label: "My location", lat: pos.coords.latitude, lon: pos.coords.longitude }),
+      () => { msg.textContent = "Location wasn't shared. Search for a city or use a quick pick instead."; },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 }
+    );
+  }
+
+  // ---------- Events ----------
+  document.addEventListener("click", e => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    if (t.dataset.day) { ui.day = t.dataset.day; saveUi(); render(); }
+    else if (t.dataset.tab) { ui.tab = t.dataset.tab; saveUi(); render(); }
+    else if (t.dataset.go) {
+      const r = BY_ID[t.dataset.go];
+      ui.tab = "resort"; ui.state = r.state; ui.resort = r.id; saveUi();
+      openNws.add(r.id); loadText(r); render();
+      window.scrollTo({ top: 0 });
+    }
+    else if (t.dataset.mode) { ui.mode = t.dataset.mode; saveUi(); start(); }
+    else if (t.dataset.quick) { const p = QUICK_PICKS[+t.dataset.quick]; setHome({ label: p[0], lat: p[1], lon: p[2] }); }
+    else if (t.dataset.city) setHome(cityResults[+t.dataset.city]);
+    else {
+      const a = t.dataset.action;
+      if (a === "refresh") { ui.mode = "live"; saveUi(); for (const k in texts) delete texts[k]; loadLive(true); openNws.forEach(id => loadText(BY_ID[id])); }
+      else if (a === "go-live") { ui.mode = "live"; saveUi(); start(); }
+      else if (a === "show-all") { ui.showAll = true; render(); }
+      else if (a === "open-home") openHome($("#home-panel").hidden);
+      else if (a === "close-home") openHome(false);
+      else if (a === "geo") useLocation();
+      else if (a === "text-retry") { delete texts[t.dataset.id]; loadText(BY_ID[t.dataset.id]); }
+    }
+  });
+  document.addEventListener("change", e => {
+    if (e.target.id === "sel-state") { ui.state = e.target.value; ui.resort = "all"; saveUi(); render(); }
+    else if (e.target.id === "sel-resort") {
+      ui.resort = e.target.value; saveUi();
+      if (ui.resort !== "all") { openNws.add(ui.resort); loadText(BY_ID[ui.resort]); }
+      render();
+    }
+  });
+  document.addEventListener("toggle", e => {
+    const el = e.target;
+    if (!el.dataset || !el.dataset.nws) return;
+    const id = el.dataset.nws;
+    if (el.open && !openNws.has(id)) { openNws.add(id); loadText(BY_ID[id]); render(); }
+    else if (!el.open && openNws.has(id)) openNws.delete(id);
+  }, true);
+  $("#city-form").addEventListener("submit", e => { e.preventDefault(); searchCity($("#city").value); });
+  setInterval(() => { if (status.kind === "live") renderStatus(); }, 60000);
+
+  renderLegend();
+  renderQuickPicks();
+  if (!home) openHome(true);
+  start();
+  loadDrive();
+})();
+</script>
+
+</body>
+</html>
